@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include "symbol_table.h"
 
 int yyerror(const char*);
 int yylex(void);
@@ -57,7 +58,7 @@ void gen(const char *format, ...) {
 
 %token <sval> INT
 %token <sval> FLOAT
-%token <sval> ID
+%token <ival> ID
 
 %token <sval> PLUS_EQUAL
 %token <sval> MINUS_EQUAL
@@ -90,46 +91,53 @@ void gen(const char *format, ...) {
 %%
 
 
-PROGRAM : LEXPR PROGRAM
+PROGRAM : LEXPR PROGRAM 
 	| LEXPR
 	;
 
 LEXPR : ID '=' EXPR ';' {
-	gen("%s = %s", $1, $3);
+	char *name = strdup(lookup($1) -> name);
+	gen("%s = %s", name, $3);
 }
 
       | ID PLUS_EQUAL EXPR ';' {
 	char *t = newTemp();
-        gen("%s = %s + %s", t, $1, $3);
-        gen("%s = %s", $1, t);
+	char *name = strdup(lookup($1) -> name);
+        gen("%s = %s + %s", t, name, $3);
+        gen("%s = %s", name, t);
 }
 
       | ID MINUS_EQUAL EXPR ';' {
 	char *t = newTemp();
-   	gen("%s = %s - %s", t, $1, $3);
-    	gen("%s = %s", $1, t);
+	char *name = strdup(lookup($1) -> name);
+   	gen("%s = %s - %s", t, name, $3);
+    	gen("%s = %s", name, t);
 }
 
       | ID STAR_EQUAL EXPR ';' {
 	char *t = newTemp();
-    	gen("%s = %s * %s", t, $1, $3);
-    	gen("%s = %s", $1, t);
+	char *name = strdup(lookup($1) -> name);
+    	gen("%s = %s * %s", t, name, $3);
+    	gen("%s = %s", name, t);
 }
 
       | ID DIVISON_EQUAL EXPR ';' {
 	char *t = newTemp();
-    	gen("%s = %s / %s", t, $1, $3);
-    	gen("%s = %s", $1, t);
+	char *name = strdup(lookup($1) -> name);
+    	gen("%s = %s / %s", t, name, $3);
+    	gen("%s = %s", name, t);
 }   
 
       | ID MODULO_EQUAL EXPR ';' {
 	char *t = newTemp();
-    	gen("%s = %s %% %s", t, $1, $3);
-    	gen("%s = %s", $1, t);
+	char *name = strdup(lookup($1) -> name);
+    	gen("%s = %s %% %s", t, name, $3);
+    	gen("%s = %s", name, t);
 }
 
       | TYPE ID '=' EXPR ';' {
-	gen("%s = %s", $2, $4);
+	char *name = strdup(lookup($2) -> name);
+	gen("%s = %s", name, $4);
 }
 
       | EXPR ';'
@@ -191,7 +199,7 @@ EXPR : EXPR '+' EXPR {
 }
 
      | ID {
-	$$ = strdup($1);
+	$$ = strdup(lookup($1) -> name);
 }
 
      | INTEGER_LITERAL {
@@ -230,5 +238,7 @@ int main() {
 	yyout = fopen("output.txt", "w");
 
 	yyparse();
+
+	printToFile();
 	return 0;
 }

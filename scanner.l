@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "parser.tab.h"
+#include "symbol_table.h"
 
 extern FILE *scanner_out;
 %}
@@ -11,7 +12,6 @@ ws [ \t\n]+
 comment_one_line "//".*
 comment_multi_line "/*"([^*]|\*+[^*/])*\*+"/"
 
-cluster "Cluster"
 class "Class"
 method "method"
 
@@ -34,7 +34,6 @@ rbrace "}"
 semicolon ";"
 comma ","
 
-at "@"
 increment "++"
 decrement "--"
 
@@ -65,12 +64,6 @@ modulo "%"
 %%
 
 ({ws}|{comment_one_line}|{comment_multi_line}) {}
-
-{cluster} {
-	fprintf(scanner_out, "<CLUSTER, %s>\n", yytext);
-	yylval.sval = strdup(yytext);
-	return CLUSTER_TOKEN;	
-}
 
 {class} {
 	fprintf(scanner_out, "<CLASS, %s>\n", yytext);
@@ -133,7 +126,8 @@ modulo "%"
 
 {id} {
         fprintf(scanner_out, "<IDENTIFIER, %s>\n", yytext);
-        yylval.sval = strdup(yytext);
+	int hash = insert(yytext);
+	yylval.ival = hash;
         return ID;
 }
 
@@ -167,11 +161,6 @@ modulo "%"
 	return '}';
 }
 
-{at} {
-	fprintf(scanner_out, "<AT, %s>\n", yytext);
-	return '@';
-}
-
 {increment} {
 	fprintf(scanner_out, "<INCREMENT, %s>\n", yytext);
 	yylval.sval = strdup(yytext);
@@ -201,11 +190,13 @@ modulo "%"
 	yylval.sval = strdup(yytext);
 	return STAR_EQUAL;
 }
+
 {divisonequal} {
 	fprintf(scanner_out, "<DIVISION_EQUAL, %s>\n", yytext);
 	yylval.sval = strdup(yytext);
 	return DIVISON_EQUAL;	
 }
+
 {moduloequal} {
 	fprintf(scanner_out, "<MODULO_EQUAL, %s>\n", yytext);
 	yylval.sval = strdup(yytext);
@@ -273,6 +264,7 @@ modulo "%"
 	fprintf(scanner_out, "<PLUS, %s>\n", yytext);
 	return '+';
 }
+
 {minus} {
 	fprintf(scanner_out, "<MINUS, %s>\n", yytext);
 	return '-';	
@@ -287,6 +279,7 @@ modulo "%"
 	fprintf(scanner_out, "<QUOTIENT, %s>\n", yytext);
 	return '/';	
 }
+
 {modulo} {
 	fprintf(scanner_out, "<MODULO, %s>\n", yytext);
 	return '%';

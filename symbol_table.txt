@@ -1,0 +1,6 @@
+0	temperature		0	NULL
+1	humidity		0	NULL
+2	pressure		0	NULL
+3	adjustedTemperature		0	NULL
+4	riskScore		0	NULL
+5	sensorCount		0	NULL
